@@ -1,0 +1,50 @@
+# {{PROJECT}}: build plan (for the agent swarm)
+
+Written {{DATE}} from an interview with {{RIDER}}. This file **supersedes AGENTS.md wherever they conflict**.
+
+## 0. Mission
+{{One paragraph: what we're building, for whom, and what "done" means in founder terms.}}
+
+**Bar:** {{the rider's own words about quality, verbatim}}
+
+## 1. Fixed decisions (do not reopen)
+| Area | Decision |
+|---|---|
+| Customer | |
+| Stack | |
+| Hosting | |
+| Auth | |
+| Pricing | |
+| Brand | |
+| Never touch | |
+
+## 2. Architecture
+{{diagram + the key data model + the shared runtime rules}}
+
+## 3. Workstreams
+Each is one agent on branch `{{project}}-wN` in its own worktree. Stay inside your owned files; if you must touch a shared file, keep it minimal and say so in your report.
+
+| ID | Workstream | Owns |
+|---|---|---|
+| W0 | Scoreboard (the referee) | `scoreboard/`, test additions |
+| W1 | {{foundation, if there's a shared spine}} | |
+| W2… | | |
+| R | Independent reviewer (fresh agent) | `review/` |
+
+Order: W0 ∥ W1 → (W2 ∥ W3 ∥ …) → merge → R → fixes → R → done.
+
+## 4. Contract (shared by all workstreams)
+{{routes / APIs / data shapes every agent builds against}}
+
+## 5. Scoreboard (W0)
+`node scoreboard/run.mjs` → `SCOREBOARD.md`. Groups:
+1. {{criterion}} …
+
+## 6. Orchestrator-only tasks
+{{accounts, domains, keys, merges, budget ledger, the rider's human-only queue}}
+
+## 7. Guardrails for every agent
+- Never print, log or commit a secret. Never touch {{forbidden}}.
+- Never submit anything externally or send messages as the rider.
+- No real network calls in tests.
+- When unsure, choose what a top-tier team would ship, write the decision in {{DECISIONS_FILE}}, and keep going.
