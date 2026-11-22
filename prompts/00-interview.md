@@ -6,7 +6,7 @@ Use multiple-choice questions in batches of up to 4. Every question has a recomm
 - What is "done", in founder terms? (e.g. "I would demo it to YC today without changing anything")
 - Who is the customer, in one line?
 - How much authority do agents and the orchestrator get? (merge to main freely if tests pass / branches only / merge + auto-deploy)
-- What's the budget, in money and in usage? (go hard until the limit / about half / light)
+- What's the budget, in money and in usage? (go hard until the limit / about half / light) And the hard monthly cap on running costs once it is live (hosting, servers, APIs)?
 
 ## Round 2: product shape
 - Must-have features vs nice-to-haves (multi-select)
