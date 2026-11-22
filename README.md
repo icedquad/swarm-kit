@@ -33,3 +33,6 @@ node ~/swarm-kit/inbox/cortana.mjs ask me "Ship it?" --options "Ship,Hold" --wai
 Needs Node 22+ and bash. No npm packages, no build step.
 
 Private. All rights reserved.
+
+## Past runs
+- [Cortana, Nov 2026](runs/cortana-2026-11.md): consumer TV app taken from personal tool to demo-ready in two days; what worked and what didn’t.
