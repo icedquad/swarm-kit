@@ -42,6 +42,12 @@ Split the findings into 2–3 fix agents by area (`prompts/50-fix-agent.md`), me
 - **Usage limits are real.** A big fan-out on a $100 plan hit the 5-hour cap mid-run. Paused agents resume by message (`prompts/60-resume.md`). Budget the fan-out; launch the critical path first.
 - **Humans-only steps:** verification codes, payment confirmations, API key pastes, browser pop-ups. Batch them into one list at the start of each session and keep the tabs ready so each takes seconds.
 - **External changes happen.** A security bot merged a PR into the branch mid-run. Fetch before pushing and review anything you didn't launch.
+- **Wire the inbox before the first launch, not after.** Agents read their settings once at start; a key added mid-round doesn't reach them. A rider who isn't an engineer should never be told to watch a terminal. Their whole view is Cortana (or any inbox) plus push notifications. Put `CORTANA_KEY` in `~/.swarm-env` during setup.
+- **Make the agents' work reachable without the rider.** On a devbox the orchestrator usually can't SSH in. A small loop that pushes each worktree's branch to GitHub every few minutes lets the orchestrator merge, test and deploy remotely.
+- **Overlap review and building.** Don't wait for every agent to finish: point an early reviewer at the areas no agent is touching, and start a fix agent on its findings while the others finish. This cut Cortana's round 3 roughly in half.
+- **Review against the real product, signed in.** The rider found a bug no reviewer had: the demo showed a signed-in visitor their own empty account. Reviewers should test both signed-in and signed-out, and the rider's first real use is itself a review pass.
+- **Copy must match reality.** The most damaging findings late in the project were promises the product didn't keep ("live package tracking" while it was switched off, a sample payload that didn't match the API). Make "every claim on the site is true today" a reviewer checklist item.
+- **Set spending caps at the provider, not just in the plan.** Usage-billed services get hard limits in their own dashboards (Railway usage limits, an API spend cap in code), recorded in `BUDGET.md`, so the worst case is known.
 - **Design bar must be explicit.** "Apple product pages" plus "screenshot every screen, critique harshly, three polish passes" produced far better work than "make it nice". Two agents designing in parallel will diverge; assign one owner of the design tokens or plan a unification pass.
 
 ## Tools

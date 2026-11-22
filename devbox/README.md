@@ -72,7 +72,7 @@ git clone <swarm-kit repository> ~/swarm-kit
 mkdir -p ~/work && git clone <your project repository> ~/work/myproject
 ```
 
-**6. (Optional) Cortana inbox.** `nano ~/.swarm-env`, remove the `#` in front of `CORTANA_KEY=` and paste a key from Cortana Settings → Agent keys. Each agent then shows up on Cortana when it starts and finishes, with its spend.
+**6. Cortana inbox (do this before your first launch).** `nano ~/.swarm-env`, remove the `#` in front of `CORTANA_KEY=` and paste a key from Cortana Settings → Agent keys. Each agent then shows up on Cortana when it starts and finishes, with its spend.
 
 ## Launch a swarm
 

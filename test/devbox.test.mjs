@@ -30,7 +30,7 @@ function setup(t, { envFile = '' } = {}) {
   t.after(() => { spawnSync('tmux', ['-L', sock, 'kill-server']); });
   const args = id => fs.readFileSync(path.join(tmp, 'wt', id, '.claude-args'), 'utf8').split('\n');
   const done = id => until(() => fs.existsSync(path.join(tmp, 'logs', id + '.exit')));
-  return { tmp, proj, env, sh, g, args, done, logs: path.join(tmp, 'logs'), windows: () => spawnSync('tmux', ['-L', sock, 'list-windows', '-t', 'swarm', '-F', '#{window_name}'], { encoding: 'utf8' }).stdout.trim().split('\n').filter(Boolean) };
+  return { sock, tmp, proj, env, sh, g, args, done, logs: path.join(tmp, 'logs'), windows: () => spawnSync('tmux', ['-L', sock, 'list-windows', '-t', 'swarm', '-F', '#{window_name}'], { encoding: 'utf8' }).stdout.trim().split('\n').filter(w => w && w !== 'pusher') };
 }
 
 test('--dry-run shows the plan and starts nothing', { skip: !haveTmux }, t => {
@@ -126,4 +126,16 @@ test('status shows running and failed agents; stop ends one agent or all, and no
   assert.deepEqual(s.windows(), []);
   assert.match(s.sh('stop.sh', '--all').out, /No agents are running/);
   assert.ok(fs.existsSync(path.join(s.tmp, 'wt', 'w1')), 'worktrees are kept');
+});
+
+test('swarm.sh starts one branch pusher window (skippable with --no-push) and warns when no Cortana key is set', { skip: !haveTmux }, async t => {
+  const s = setup(t);
+  fs.writeFileSync(path.join(s.proj, 'swarm-prompts', 'p1.md'), 'SLOW work\n');
+  const r = s.sh('swarm.sh');
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /pushing agents' branches to GitHub every 5 minutes/);
+  assert.match(r.out, /no CORTANA_KEY/);
+  const all = spawnSync('tmux', ['-L', s.sock, 'list-windows', '-t', 'swarm', '-F', '#{window_name}'], { encoding: 'utf8' }).stdout;
+  assert.match(all, /^pusher$/m);
+  s.sh('stop.sh', '--all');
 });

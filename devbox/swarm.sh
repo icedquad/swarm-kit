@@ -15,6 +15,7 @@
 #   --max-turns N        stop each agent after N turns
 #   --resume "MESSAGE"   continue the named agents' previous sessions with this message (after a usage-limit pause)
 #   --dry-run            show what would run; start nothing
+#   --no-push            don't push agents' branches to GitHub every 5 minutes (default: push, so the orchestrator can merge remotely)
 #   --dangerously-skip-permissions
 #                        turn OFF every permission check for these agents. Only on a machine with nothing else on it.
 #                        Never the default; you must type this flag yourself each time.
@@ -35,6 +36,7 @@ while [ $# -gt 0 ]; do
     --max-turns) turns="${2:?--max-turns needs a number}"; shift 2 ;;
     --resume) resume="${2:?--resume needs a message}"; shift 2 ;;
     --dry-run) dry=1; shift ;;
+    --no-push) nopush=1; shift ;;
     --dangerously-skip-permissions) skip=1; shift ;;
     -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
@@ -90,6 +92,12 @@ for raw in "${ids[@]}"; do
   echo "started $id  ($base-$id, log devbox/logs/$id.log)"; started=$((started + 1))
 done
 [ "$dry" = 1 ] && exit 0
+# Agents' branches go to GitHub every 5 minutes (agents never push themselves; the orchestrator merges from there).
+if [ "${nopush:-0}" != 1 ] && [ "$started" -gt 0 ] && ! tmx list-windows -t "=$SESSION" -F '#W' 2>/dev/null | grep -qx pusher; then
+  tmx new-window -d -t "=$SESSION:" -n pusher "while true; do for d in \"$wt_dir\"/*/; do git -C \"\$d\" push -q origin HEAD 2>/dev/null; done; sleep 300; done"
+  echo "pushing agents' branches to GitHub every 5 minutes (window \"pusher\"; --no-push to skip)"
+fi
+grep -qE "^CORTANA_KEY=.+" "$ENV_FILE" 2>/dev/null || echo "Note: no CORTANA_KEY in $ENV_FILE, so agents won't show up in Cortana. Add one before the next launch (agents read it at start)."
 echo
 echo "$started agent(s) running in tmux session \"$SESSION\". They keep going if you disconnect."
 echo "  Status:  $KIT/devbox/status.sh"
