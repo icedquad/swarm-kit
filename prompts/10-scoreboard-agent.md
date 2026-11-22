@@ -5,6 +5,8 @@ You are workstream W0 (Scoreboard) for {{PROJECT}}. Work ONLY inside the git wor
 
 Read `{{PLAN_FILE}}` first (authoritative), especially the contract and scoreboard sections, then `AGENTS.md`, and skim the code.
 
+Start from the kit's runner, do not write your own: `node {{KIT}}/scoreboard/run.mjs --init` copies the runner, helper libraries and example checks into `scoreboard/`. Read `scoreboard/README.md`, set `scoreboard.config.mjs` (name, groups from the plan's "done" criteria, the command that starts the server), replace the example checks with real ones, and add helpers only where the kit has none.
+
 Build the referee: `node scoreboard/run.mjs` → writes `SCOREBOARD.md` (plain-English pass/fail grouped by the plan's "done" criteria, an overall %, a % per group, and "top 10 failures to fix next") plus screenshots in `scoreboard/shots/`.
 
 Requirements:

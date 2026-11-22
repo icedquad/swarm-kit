@@ -1,10 +1,10 @@
-// inbox/cortana.mjs against a local stand-in of Cortana's API (test/cortana-standin.mjs).
+// inbox/cortana.mjs against a local stand-in of Cortana's API (fixtures/cortana-standin.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { startStandin } from './cortana-standin.mjs';
+import { startStandin } from '../fixtures/cortana-standin.mjs';
 import { main, parseArgs, slugify, client } from '../inbox/cortana.mjs';
 
 const CLI = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url))), 'inbox', 'cortana.mjs');

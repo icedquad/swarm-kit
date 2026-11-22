@@ -1,4 +1,4 @@
-// The scoreboard runner, tested end to end on a tiny fixture project (test/fixture/project).
+// The scoreboard runner, tested end to end on a tiny fixture project (fixtures/project).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ const byId = (r, id) => r.results.find(x => x.id === id);
 /** A fresh copy of the fixture as its own git repo, with the scoreboard installed by --init. */
 function project() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-fixture-'));
-  fs.cpSync(path.join(KIT, 'test', 'fixture', 'project'), dir, { recursive: true });
+  fs.cpSync(path.join(KIT, 'fixtures', 'project'), dir, { recursive: true });
   git(dir, 'init', '-q', '-b', 'main');
   const init = spawnSync(process.execPath, [RUN, '--init=' + dir], { encoding: 'utf8' });
   assert.equal(init.status, 0, init.stderr);
@@ -169,7 +169,7 @@ test('design gate: unreviewed, low, stale and passing', () => {
 });
 
 test('helpers: a server on a random port, a command that fails, a server that never comes up', async () => {
-  const srv = await startServer({ command: 'node server.mjs', cwd: path.join(KIT, 'test', 'fixture', 'project'), health: '/health' });
+  const srv = await startServer({ command: 'node server.mjs', cwd: path.join(KIT, 'fixtures', 'project'), health: '/health' });
   assert.ok(srv.port >= 20000 && srv.port < 60000 && srv.port !== 8787 && srv.port !== 8790);
   assert.equal((await get(srv.base + '/health')).json.ok, true);
   await srv.stop();

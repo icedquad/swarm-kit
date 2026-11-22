@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { startStandin } from './cortana-standin.mjs';
+import { startStandin } from '../fixtures/cortana-standin.mjs';
 
 const KIT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ID = { GIT_AUTHOR_NAME: 'Test', GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_NAME: 'Test', GIT_COMMITTER_EMAIL: 'test@example.invalid' };
@@ -16,7 +16,7 @@ const sh = (cwd, env, ...args) => new Promise(ok => { const c = spawn('bash', [p
 /** The fixture project on `main`, plus a branch `main-w1` that builds the missing feature and `main-bad` whose tests fail. */
 function repo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-merge-'));
-  fs.cpSync(path.join(KIT, 'test', 'fixture', 'project'), dir, { recursive: true });
+  fs.cpSync(path.join(KIT, 'fixtures', 'project'), dir, { recursive: true });
   git(dir, 'init', '-q', '-b', 'main');
   execFileSync(process.execPath, [path.join(KIT, 'scoreboard', 'run.mjs'), '--init=' + dir], { stdio: 'ignore' });
   fs.renameSync(path.join(dir, 'extra-checks', '10-extra.mjs'), path.join(dir, 'scoreboard', 'checks', '10-extra.mjs'));

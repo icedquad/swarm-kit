@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# A pretend Claude Code for the devbox tests: records how it was called, prints stream-json like the real one,
+# makes one commit in the worktree, and (when the prompt says SLOW) keeps running until stopped.
+if [ "${1:-}" = "--help" ]; then echo "  -p, --print"; echo "  --permission-mode <mode>"; echo "  --permission-prompts <mode>"; exit 0; fi
+printf '%s\n' "$@" > "$PWD/.claude-args"
+prompt=""; while [ $# -gt 0 ]; do [ "$1" = "-p" ] && prompt="$2"; shift; done
+echo '{"type":"system","subtype":"init","session_id":"sess-123","model":"claude-fable-5","permissionMode":"auto"}'
+echo '{"type":"assistant","session_id":"sess-123","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"Reading the plan."},{"type":"tool_use","name":"Bash","input":{"command":"npm test"}}]}}'
+case "$prompt" in *SLOW*) sleep 300 ;; esac
+echo "built by $(basename "$PWD")" > built.txt && git add built.txt && git -c user.name=Agent -c user.email=agent@example.invalid commit -qm "Build the thing" 
+case "$prompt" in *FAIL*) echo '{"type":"result","subtype":"error_max_turns","is_error":true,"num_turns":3,"total_cost_usd":0.5,"session_id":"sess-123"}'; exit 1 ;; esac
+echo '{"type":"assistant","session_id":"sess-123","parent_tool_use_id":null,"message":{"content":[{"type":"text","text":"All done."}]}}'
+echo '{"type":"result","subtype":"success","is_error":false,"num_turns":7,"total_cost_usd":1.25,"result":"Built the thing. Tests green. Last commit abc1234.","session_id":"sess-123","usage":{"input_tokens":1000,"output_tokens":200}}'

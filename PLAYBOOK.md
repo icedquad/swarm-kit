@@ -44,6 +44,16 @@ Split the findings into 2–3 fix agents by area (`prompts/50-fix-agent.md`), me
 - **External changes happen.** A security bot merged a PR into the branch mid-run. Fetch before pushing and review anything you didn't launch.
 - **Design bar must be explicit.** "Apple product pages" plus "screenshot every screen, critique harshly, three polish passes" produced far better work than "make it nice". Two agents designing in parallel will diverge; assign one owner of the design tokens or plan a unification pass.
 
+## Tools
+The kit turns the loop above into four commands. Each folder has a README written for a non-engineer.
+
+- **Scoreboard** (`scoreboard/`). `node scoreboard/run.mjs` runs every check and writes `SCOREBOARD.md`, including "+3 since last run: …". Put it into a project with `--init`. You say what must be true; an agent writes the check. Environment notes (no Docker, no Chrome) are listed apart and never counted.
+- **Devbox** (`devbox/`). `swarm.sh` launches one headless agent per prompt file on your own server, each in its own worktree and tmux window, as an unprivileged user with permission checks on. They keep working with your laptop closed. `status.sh` shows them; `stop.sh` stops them.
+- **Inbox** (`inbox/cortana.mjs`). Agents `report` status and cost to Cortana; anything that needs you becomes an `ask` with buttons on the TV and phone. This is step 5 of the rider's job ("answer decisions quickly") without watching terminals.
+- **Merge with approval** (`scripts/merge-with-approval.sh <branch>`). Scores a trial merge, runs the tests, and asks you on Cortana: "Merge <branch>? score X%→Y% (+Z), tests green". Only "Merge" merges. Failing tests are never put to you; they go back to the agent.
+
+Still yours alone: the plan, the design bar, the human-only steps, and pushing.
+
 ## Roles (Cortana run, for reference)
 W0 scoreboard · W1 core · W2 agents/MCP · W3 integrations · W4 growth · W5 billing · W6 website · W7 app UI · W8 packaging/docs · R reviewer · F1 product/design fixes · F2 security fixes.
 
@@ -51,6 +61,6 @@ W0 scoreboard · W1 core · W2 agents/MCP · W3 integrations · W4 growth · W5 
 1. `git fetch`; read the latest `SCOREBOARD.md` and open findings.
 2. Pick the 2–6 highest-value failing areas → one agent each (worktree + prompt).
 3. Clear the human-only queue (codes, pastes) in one sitting.
-4. Merge as reports arrive; re-run the scoreboard after each.
+4. Merge as reports arrive (`scripts/merge-with-approval.sh`); re-run the scoreboard after each.
 5. When the score plateaus, run the reviewer; then the fix round.
 6. Update the plan file's decisions table with anything you decided.
