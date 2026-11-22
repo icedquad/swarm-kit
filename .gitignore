@@ -1,0 +1,7 @@
+scoreboard/shots/
+scoreboard/results*.json
+SCOREBOARD.md
+devbox/logs/
+__pycache__/
+*.pyc
+.env
